@@ -28,7 +28,6 @@ interface TemplatesGalleryProps {
   uiTheme: UiThemeId;
   savedTemplates: SavedTemplate[];
   customSwatches: SwatchTheme[];
-  onChangeUiTheme: (theme: UiThemeId) => void;
   onLoadPreset: (template: PresetTemplate, swatchOverrideId?: string) => void;
   onLoadSaved: (saved: SavedTemplate) => void;
   onDeleteSaved: (id: string) => void;
@@ -57,7 +56,6 @@ export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({
   uiTheme,
   savedTemplates,
   customSwatches,
-  onChangeUiTheme,
   onLoadPreset,
   onLoadSaved,
   onDeleteSaved,
@@ -65,6 +63,7 @@ export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({
   onSaveCurrentAsTemplate,
   onImportProjectJson,
 }) => {
+  const [galleryTheme, setGalleryTheme] = useState<UiThemeId>(uiTheme);
   const [search, setSearch] = useState('');
   const [previewThemeId, setPreviewThemeId] = useState<string>('original');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() => {
@@ -89,8 +88,8 @@ export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({
 
   // Only show presets belonging to the currently active theme!
   const themePresets = useMemo(
-    () => PRESET_TEMPLATES.filter((t) => t.theme === uiTheme),
-    [uiTheme],
+    () => PRESET_TEMPLATES.filter((t) => t.theme === galleryTheme),
+    [galleryTheme],
   );
 
   const toggleFolder = (folderId: string) => {
@@ -159,7 +158,7 @@ export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({
               Folder Template Gallery
             </h1>
             <p className="text-xs text-[var(--aero-text-muted)] tabular-nums">
-              {themePresets.length} {THEME_LABELS[uiTheme]} presets · 4 functional folders · {savedTemplates.length} saved locally
+              {themePresets.length} {THEME_LABELS[galleryTheme]} presets Â· 4 functional folders Â· {savedTemplates.length} saved locally
             </p>
           </div>
 
@@ -216,7 +215,7 @@ export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({
             {/* Theme Selector placed directly to the right of Expand/Collapse buttons */}
             <div
               role="group"
-              aria-label="Gallery icon and workspace theme"
+              aria-label="Gallery template theme"
               className="flex items-center gap-1 rounded-md bg-white/55 p-0.5 border border-black/15"
             >
               {(
@@ -229,9 +228,9 @@ export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({
                 <button
                   key={id}
                   type="button"
-                  onClick={() => onChangeUiTheme(id)}
+                  onClick={() => setGalleryTheme(id)}
                   className={`rounded px-2.5 py-0.5 text-xs font-semibold cursor-pointer whitespace-nowrap transition-all ${
-                    uiTheme === id
+                    galleryTheme === id
                       ? 'aero-tab-active'
                       : 'text-[var(--aero-text-muted)] hover:text-[var(--aero-text)] hover:bg-white/65'
                   }`}
@@ -360,7 +359,7 @@ export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({
                                 {saved.name}
                               </h3>
                               <p className="text-[11px] text-[var(--aero-text-muted)] tabular-nums">
-                                {saved.project.layers.length} layers · Saved locally
+                                {saved.project.layers.length} layers Â· Saved locally
                               </p>
                             </div>
                             <div className="mt-2.5 flex items-center gap-1.5">
@@ -445,7 +444,7 @@ export const TemplatesGallery: React.FC<TemplatesGalleryProps> = ({
         {query && totalMatches === 0 && (
           <div className="flex h-56 flex-col items-center justify-center text-center">
             <p className="font-display text-base font-semibold text-[var(--aero-text)]">
-              No {THEME_LABELS[uiTheme]} templates match &ldquo;{search}&rdquo;
+              No {THEME_LABELS[galleryTheme]} templates match &ldquo;{search}&rdquo;
             </p>
             <button
               type="button"
